@@ -1,0 +1,19 @@
+# Render Blueprint for the backend (Dashboard → New → Blueprint, or create the web service by hand).
+services:
+  - type: web
+    name: coy-discover-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Your Vercel URL, e.g. https://coy-discover.vercel.app (comma-separate several). Empty = allow all.
+      - key: CLIENT_ORIGIN
+        sync: false
+      # Optional but recommended: MongoDB Atlas connection string so data survives Render restarts.
+      - key: MONGODB_URI
+        sync: false

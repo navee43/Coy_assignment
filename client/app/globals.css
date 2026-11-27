@@ -1,0 +1,1051 @@
+/* ---------- Coy design tokens (taken from the Coy app) ---------- */
+:root {
+  --ink: #17141f;
+  --pink: #ff3d7f;
+  --pink-dark: #e82a6b;
+  --pink-soft: #ffe1ec;
+  --lavender: #e6e0ff;
+  --lavender-deep: #9c8fd6;
+  --peach: #ffe3d3;
+  --surface: #f5f3f9;
+  --line: #ebe8f1;
+  --muted: #6f6a7d;
+  --white: #fff;
+
+  --border: 2.5px solid var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+  --radius: 28px;
+
+  --font-display: "Bricolage Grotesque Variable", "Figtree Variable", system-ui, sans-serif;
+  --font-body: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --tabbar-h: 76px;
+  --page-w: 520px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--white);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* ---------- App shell ---------- */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-w);
+  margin: 0 auto;
+  padding: 0 20px calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+
+.page {
+  min-height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0 6px;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: flex-end;
+}
+
+.logo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pink);
+  margin: 0 0 4px 2px;
+}
+
+.home-blank {
+  flex: 1;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(34px, 9vw, 44px);
+  letter-spacing: -1.6px;
+  line-height: 1.05;
+  margin: 14px 0 14px;
+}
+
+.count-pill {
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+/* ---------- Pills (like Coy's Chats filters) ---------- */
+.pills {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  font-size: 16px;
+  border: 2px solid transparent;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.pill-active {
+  background: var(--pink-soft);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.pill-count {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--white);
+  font-size: 13px;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* ---------- Deck ---------- */
+.deck-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.discover {
+  height: calc(100dvh - var(--tabbar-h) - env(safe-area-inset-bottom));
+  min-height: 560px;
+}
+
+.deck {
+  position: relative;
+  flex: 1;
+  min-height: 300px;
+  max-height: 600px;
+  margin-right: 6px; /* room for the offset shadow */
+}
+
+.card-slot {
+  position: absolute;
+  inset: 0 0 34px 0; /* leaves room for the cards peeking out underneath */
+  transform-origin: 50% 100%;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+  will-change: transform;
+}
+
+.card-top {
+  cursor: grab;
+}
+
+/* Cards waiting in the stack only show their photo, so their text never peeks out underneath. */
+.card-slot[data-depth="1"] .chips,
+.card-slot[data-depth="2"] .card-info > * {
+  opacity: 0;
+}
+
+.card-info > *,
+.card .chips {
+  transition: opacity 0.25s ease;
+}
+
+.card-photo {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+  overflow: hidden;
+  border-bottom: var(--border);
+}
+
+.card-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+
+.card-initial {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 800;
+}
+
+.tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tint-like {
+  background: var(--pink);
+}
+
+.tint-pass {
+  background: var(--ink);
+}
+
+.stamp {
+  position: absolute;
+  top: 22px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.stamp-like {
+  left: 20px;
+  transform: rotate(-12deg);
+  background: var(--pink);
+  color: var(--white);
+}
+
+.stamp-pass {
+  right: 20px;
+  transform: rotate(12deg);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.card-info {
+  padding: 16px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: -1px;
+  line-height: 1.05;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.card-age {
+  font-weight: 600;
+  font-size: 26px;
+  color: var(--muted);
+}
+
+.card-college {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.card-bio {
+  font-size: 15.5px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-bio-full {
+  display: block;
+  margin: 14px 0 12px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* ---------- Action buttons ---------- */
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  padding: 4px 0 10px;
+}
+
+.action {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.2s;
+}
+
+.action:not(:disabled):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.action:not(:disabled):active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.action:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.action-pass {
+  width: 66px;
+  height: 66px;
+  background: var(--white);
+}
+
+.action-like {
+  width: 78px;
+  height: 78px;
+  background: var(--pink);
+}
+
+.note {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14.5px;
+  padding-bottom: 14px;
+}
+
+.kbd-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kbd-hint {
+    display: inline;
+  }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 22px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 17px;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.15s;
+}
+
+.btn-primary {
+  background: var(--pink);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: var(--pink-dark);
+}
+
+.btn-primary:not(:disabled):active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.btn-primary:disabled {
+  background: var(--surface);
+  color: var(--muted);
+  border-color: var(--line);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-ghost:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.btn-small {
+  width: auto;
+  padding: 12px 24px;
+  font-size: 16px;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 4px;
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Empty / error / loading ---------- */
+.empty-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.empty-card h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.empty-card p {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 320px;
+  margin-bottom: 8px;
+}
+
+.state-card {
+  position: absolute;
+  inset: 0 0 34px 0;
+  justify-content: center;
+}
+
+.state-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: var(--border);
+  background: var(--white);
+  display: grid;
+  place-items: center;
+  margin-bottom: 6px;
+}
+
+/* Stacked cards illustration (like Coy's "How Coy works" art) */
+.stack-art {
+  position: relative;
+  width: 110px;
+  height: 92px;
+  margin-bottom: 10px;
+}
+
+.stack-art i {
+  position: absolute;
+  top: 6px;
+  width: 58px;
+  height: 80px;
+  border: var(--border);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.stack-art i:nth-child(1) {
+  left: 6px;
+  background: var(--peach);
+  transform: rotate(-10deg);
+}
+
+.stack-art i:nth-child(2) {
+  left: 26px;
+  background: var(--lavender);
+  transform: rotate(-2deg);
+}
+
+.stack-art i:nth-child(3) {
+  left: 46px;
+  background: var(--pink);
+  transform: rotate(8deg);
+  color: var(--white);
+}
+
+.card-skeleton {
+  inset: 0 0 34px 0;
+  cursor: default;
+}
+
+.shimmer {
+  background: linear-gradient(90deg, var(--surface) 0%, #ece8f5 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.line {
+  display: block;
+  height: 14px;
+  border-radius: 8px;
+  width: 80%;
+}
+
+.line-title {
+  height: 26px;
+  width: 50%;
+  margin-bottom: 4px;
+}
+
+.line-short {
+  width: 45%;
+}
+
+.slow-note {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 16px;
+  background: var(--white);
+  border: var(--border);
+  border-radius: 16px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- Matches list (like Coy's "Your crushes" rows) ---------- */
+.matches-area {
+  flex: 1;
+  padding-bottom: 20px;
+}
+
+.list-caption {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  margin: 2px 0 6px;
+}
+
+.list li + li .row,
+.list .row + .row {
+  border-top: 1.5px solid var(--line);
+}
+
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 4px;
+  text-align: left;
+  border-radius: 0;
+  transition: background 0.15s;
+}
+
+.row:hover {
+  background: #faf9fc;
+}
+
+.avatar {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border-radius: 50%;
+  border: var(--border);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.avatar img {
+  width: 118%;
+  height: 118%;
+  object-fit: cover;
+  margin-top: 10%;
+}
+
+.avatar-initial {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+}
+
+.avatar-lg {
+  width: 84px;
+  height: 84px;
+}
+
+.avatar-fill {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.row-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+}
+
+.row-sub {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.row-time {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.new-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pink);
+}
+
+.row-chevron {
+  color: var(--muted);
+  flex: none;
+}
+
+.row-skeleton .avatar {
+  border-color: var(--line);
+}
+
+.row-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---------- Overlay + sheets (like Coy's "Add a crush" modal) ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(23, 20, 31, 0.42);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  background: var(--white);
+  border-radius: 32px;
+  padding: 28px 24px 24px;
+}
+
+.sheet-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.sheet-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+
+.fine-print {
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 14px;
+}
+
+.profile-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 40px;
+}
+
+/* Match screen */
+.match-sheet {
+  text-align: center;
+  border: var(--border);
+  box-shadow: 6px 6px 0 var(--ink);
+  background: linear-gradient(180deg, var(--lavender) 0%, var(--white) 55%);
+  overflow: hidden;
+}
+
+.match-hero {
+  position: relative;
+  height: 170px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 6px 0 10px;
+}
+
+.match-avatar {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  background: var(--white);
+}
+
+.match-avatar-you {
+  background: var(--pink);
+  margin-right: -18px;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+.match-avatar-them {
+  z-index: 2;
+}
+
+.you-face {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 30px;
+  color: var(--white);
+  letter-spacing: -0.5px;
+}
+
+.match-heart {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  margin-left: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--white);
+  border: var(--border);
+  box-shadow: var(--shadow-sm);
+  color: var(--pink);
+  display: grid;
+  place-items: center;
+  z-index: 3;
+}
+
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -7px 0 0 -7px;
+  pointer-events: none;
+}
+
+.burst i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.match-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  letter-spacing: -1.5px;
+  line-height: 1.05;
+}
+
+.match-text {
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.5;
+  margin: 10px auto 0;
+  max-width: 320px;
+}
+
+.match-text strong {
+  color: var(--ink);
+}
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(440px, calc(100vw - 32px));
+  width: max-content;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 14.5px;
+  box-shadow: 0 10px 30px rgba(23, 20, 31, 0.25);
+}
+
+.toast-like svg {
+  color: var(--pink);
+  flex: none;
+}
+
+.toast-error {
+  background: #c81e4b;
+}
+
+/* ---------- Tab bar (like Coy's bottom nav) ---------- */
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--white);
+  border-top: var(--border);
+  display: flex;
+  justify-content: center;
+  gap: clamp(60px, 22vw, 180px);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+  min-width: 90px;
+}
+
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 38px;
+  border-radius: 999px;
+  border: 2.5px solid transparent;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.tab-active {
+  color: var(--ink);
+}
+
+.tab-active .tab-icon {
+  background: var(--pink);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Small / short screens ---------- */
+@media (max-height: 740px) {
+  .top-bar {
+    padding-top: 14px;
+  }
+  .page-title {
+    font-size: 32px;
+    margin: 8px 0 10px;
+  }
+  .pills {
+    margin-bottom: 12px;
+  }
+  .discover {
+    min-height: 0;
+  }
+  .deck {
+    min-height: 250px;
+  }
+  .card-name {
+    font-size: 26px;
+  }
+  .card-photo {
+    min-height: 90px;
+  }
+  .card-info {
+    padding: 12px 18px 14px;
+    gap: 4px;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .card-bio {
+    -webkit-line-clamp: 1;
+  }
+  .actions {
+    padding: 0 0 6px;
+  }
+  .action-pass {
+    width: 58px;
+    height: 58px;
+  }
+  .action-like {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
