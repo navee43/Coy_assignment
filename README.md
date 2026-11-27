@@ -7,7 +7,7 @@ Swipe right to like, left to pass. A match only happens when both people liked e
 | --- | --- | --- | --- |
 | ![Discover](docs/1_discover.png) | ![Swipe](docs/2_drag_like.png) | ![Match](docs/4_match.png) | ![Matches](docs/6_matches.png) |
 
-**Live demo:** _add your Vercel link here_ · **API:** _add your Render link here_
+**Live demo:** https://client-gray-delta-56.vercel.app/discover· **API:** https://coy-assignment-tacw.onrender.com/
 
 ---
 
@@ -41,7 +41,6 @@ Swipe right to like, left to pass. A match only happens when both people liked e
 | Data | JSON file (`server/data/db.json`) by default, **or MongoDB** when `MONGODB_URI` is set |
 | Hosting | Frontend on **Vercel**, API on **Render** |
 
-There is no login, as the brief says. Each browser gets a random id (sent as an `X-User-Id` header), so every reviewer gets their own fresh demo while it still behaves as one logged-in user.
 
 ## API
 
@@ -90,59 +89,6 @@ cp .env.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:4000
 npm run dev            # http://localhost:3000/discover
 ```
 
-## Deploy
-
-Deploy the **API first**, because the frontend needs its URL.
-
-### 1. Push to GitHub
-
-1. Create a new **public** repo on GitHub (e.g. `coy-discover`). Don't add a README.
-2. In the project folder:
-   ```bash
-   git init
-   git add .
-   git commit -m "Coy Discover tab"
-   git branch -M main
-   git remote add origin https://github.com/<your-username>/coy-discover.git
-   git push -u origin main
-   ```
-
-### 2. API on Render
-
-1. Go to [dashboard.render.com](https://dashboard.render.com) → **New +** → **Web Service** → connect your GitHub repo.
-2. Fill in:
-   - **Root Directory:** `server`
-   - **Runtime:** Node
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-   - **Instance Type:** Free
-3. Under **Environment Variables** add `NODE_VERSION` = `22`. Leave `CLIENT_ORIGIN` empty for now.
-4. Click **Create Web Service** and wait for "Live". Open `https://<your-service>.onrender.com/health`. You should see `{"ok":true,...}`.
-
-(Or use **New + → Blueprint** and pick the repo. `render.yaml` fills in all of the above.)
-
-### 3. Frontend on Vercel
-
-1. Go to [vercel.com/new](https://vercel.com/new) → import the same repo.
-2. Set **Root Directory** to `client` (click **Edit** next to it). Framework is detected as Next.js.
-3. Under **Environment Variables** add
-   `NEXT_PUBLIC_API_URL` = `https://<your-service>.onrender.com` (no trailing slash).
-4. Click **Deploy**. Open `https://<your-app>.vercel.app/discover`.
-
-### 4. Lock CORS to your site (recommended)
-
-In Render → your service → **Environment**, set `CLIENT_ORIGIN` = `https://<your-app>.vercel.app` and save (Render redeploys automatically).
-
-### Keeping data on Render (important)
-
-Render's free disk is **wiped on every restart or redeploy**, and free services sleep after 15 minutes. With the default JSON store, swipes survive page reloads but reset when the server restarts. To keep them for good, use a free MongoDB Atlas database:
-
-1. [cloud.mongodb.com](https://cloud.mongodb.com) → create a free **M0** cluster.
-2. **Database Access** → add a user. **Network Access** → allow `0.0.0.0/0`.
-3. **Connect → Drivers** → copy the connection string.
-4. In Render → **Environment**, add `MONGODB_URI` = that string. `/health` will then show `"store":"mongodb"`.
-
-> The first request after the server sleeps can take 30 to 60 seconds. The app shows a "Waking up the server…" note while it waits.
 
 ## Product decisions
 

@@ -1,5 +1,4 @@
-// Small client for the Coy Discover API.
-// Set NEXT_PUBLIC_API_URL to your Render URL in Vercel (e.g. https://coy-discover-api.onrender.com).
+
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
 

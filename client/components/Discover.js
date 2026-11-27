@@ -10,8 +10,8 @@ import MatchesList from "./MatchesList";
 import { api } from "@/lib/api";
 
 export default function Discover() {
-  const [view, setView] = useState("discover"); // "discover" | "matches"
-  const [status, setStatus] = useState("loading"); // "loading" | "ready" | "error"
+  const [view, setView] = useState("discover"); 
+  const [status, setStatus] = useState("loading"); 
   const [slow, setSlow] = useState(false);
   const [profiles, setProfiles] = useState([]);
   const [leavingId, setLeavingId] = useState(null);
