@@ -7,7 +7,7 @@ Swipe right to like, left to pass. A match only happens when both people liked e
 | --- | --- | --- | --- |
 | ![Discover](docs/1_discover.png) | ![Swipe](docs/2_drag_like.png) | ![Match](docs/4_match.png) | ![Matches](docs/6_matches.png) |
 
-**Live demo:** https://client-gray-delta-56.vercel.app/discover· **API:** https://coy-assignment-tacw.onrender.com/
+**Live demo:** https://client-gray-delta-56.vercel.app/· **API:** https://coy-assignment-tacw.onrender.com/
 
 ---
 
